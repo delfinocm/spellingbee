@@ -374,7 +374,7 @@
       <!-- Tab 2: Actualización e Instalación -->
       <div id="ptab-updates" class="modal-body-scroll ptab-panel hidden">
         <div class="version-box">
-          <div class="version-row"><span>Versión de la App:</span> <strong id="lblAppVersion">v2.0.0</strong></div>
+          <div class="version-row"><span>Versión de la App:</span> <strong id="lblAppVersion">v2.1.0</strong></div>
           <div class="version-row"><span>Paquete de Palabras:</span> <strong id="lblPackVersion">v1.0.0</strong></div>
           <div class="version-row"><span>Última actualización:</span> <strong id="lblPackDate">—</strong></div>
           <p id="lblPackNotes" class="version-notes"></p>
@@ -408,6 +408,30 @@
             <input type="checkbox" id="optSounds" checked>
             <span class="slider"></span>
           </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>🎙️ Respaldo de voz HD (iPhone)</strong>
+            <p>Si la voz del teléfono está silenciada, usa audio en línea para pronunciar la palabra.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optOnlineAudio" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>🗣️ Voz en inglés</strong>
+            <p>Elige una voz o prueba el sonido aquí.</p>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="optVoiceSelect" class="select-input" style="max-width:145px;">
+              <option value="">Automática</option>
+            </select>
+            <button id="testVoiceBtn" class="btn-mini-secondary" type="button" style="padding:6px 10px;font-size:12px;">🔊 Probar</button>
+          </div>
         </div>
 
         <div class="setting-row">

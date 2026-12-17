@@ -1,9 +1,9 @@
 /* =========================================================
    Spelling Bee Champion Pro - PWA Application Logic
-   Version: 2.0.0
+   Version: 2.1.0
    ========================================================= */
 
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const STORAGE_KEYS = {
   PROFILE: 'sb_pro_profile_v2',
   SETTINGS: 'sb_pro_settings_v2',
@@ -21,7 +21,9 @@ let settings = {
   sounds: true,
   spanishHint: true,
   virtualKb: true,
-  challengeTime: 25
+  challengeTime: 25,
+  onlineAudio: true,
+  voiceURI: ''
 };
 let officialPack = null;
 let customLists = [];
@@ -68,11 +70,27 @@ let swRegistration = null;
 let pendingSwWorker = null;
 let deferredInstallPrompt = null;
 
-// Audio & Speech
+// Audio & Speech (iOS + Android Hardened)
 let audioCtx = null;
 const synth = window.speechSynthesis;
 let englishVoice = null;
 let speechUnlockDone = false;
+let activeUtterance = null; // Prevent iOS Safari GC from dropping active speech
+let speechWatchdog = null;
+const mp3UrlCache = new Map();
+const htmlAudioPlayer = new Audio();
+htmlAudioPlayer.playsInline = true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+function activatePlaybackAudioSession() {
+  if ('audioSession' in navigator) {
+    try {
+      navigator.audioSession.type = 'playback';
+    } catch (e) {}
+  }
+}
 
 // ---------------- DOM Helpers ----------------
 const $ = (id) => document.getElementById(id);
@@ -190,6 +208,7 @@ function clearSessionState() {
 
 // ---------------- Audio Engine ----------------
 function ensureAudioContext() {
+  activatePlaybackAudioSession();
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) audioCtx = new AC();
@@ -197,9 +216,18 @@ function ensureAudioContext() {
   if (audioCtx && audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {});
   }
-  if (!speechUnlockDone && synth) {
+  if (!speechUnlockDone) {
     speechUnlockDone = true;
     loadEnglishVoice();
+    // Play a tiny silent WAV once on first user tap to unlock iOS playback audio session
+    if (isIOS) {
+      try {
+        const unlockAudio = new Audio(SILENT_WAV_DATA_URI);
+        unlockAudio.playsInline = true;
+        const p = unlockAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (e) {}
+    }
   }
 }
 
@@ -250,59 +278,174 @@ function playTone(type) {
   } catch (e) {}
 }
 
-// ---------------- Speech Synthesis (iOS & Android Hardened) ----------------
+// ---------------- Speech Synthesis (iOS Safari/PWA & Android Hardened) ----------------
+function getEnglishVoicesList() {
+  if (!synth) return [];
+  const voices = synth.getVoices() || [];
+  return voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+}
+
 function loadEnglishVoice() {
   if (!synth) return;
-  const voices = synth.getVoices();
-  if (!voices || voices.length === 0) return;
+  const enVoices = getEnglishVoicesList();
+  if (enVoices.length === 0) return;
 
-  const preferredNames = ['Samantha', 'Aaron', 'Alex', 'Google US English', 'Microsoft Aria', 'Microsoft Zira', 'Karen'];
-  for (const name of preferredNames) {
-    const found = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en') && v.name.includes(name));
-    if (found) {
-      englishVoice = found;
+  // Respect manual user choice if saved
+  if (settings.voiceURI) {
+    const chosen = enVoices.find((v) => v.voiceURI === settings.voiceURI);
+    if (chosen) {
+      englishVoice = chosen;
+      populateVoiceSelect();
       return;
     }
   }
+
+  // On iOS prefer localService voices (Samantha, Aaron, Nicky, Karen) that never silently stall
+  const localEn = enVoices.filter((v) => v.localService);
+  const pool = localEn.length > 0 ? localEn : enVoices;
+
+  const preferredNames = ['Samantha', 'Google US English', 'Aaron', 'Nicky', 'Alex', 'Microsoft Aria', 'Microsoft Zira', 'Karen'];
+  for (const name of preferredNames) {
+    const found = pool.find((v) => v.name && v.name.includes(name));
+    if (found) {
+      englishVoice = found;
+      populateVoiceSelect();
+      return;
+    }
+  }
+
   englishVoice =
-    voices.find((v) => v.lang === 'en-US') ||
-    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en-us')) ||
-    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+    pool.find((v) => v.lang === 'en-US') ||
+    pool.find((v) => v.lang.toLowerCase().startsWith('en-us')) ||
+    pool[0] ||
     null;
+
+  populateVoiceSelect();
+}
+
+function populateVoiceSelect() {
+  const sel = $('optVoiceSelect');
+  if (!sel) return;
+  const enVoices = getEnglishVoicesList();
+  const prev = settings.voiceURI || '';
+  sel.innerHTML = '<option value="">Automática (en-US)</option>';
+  enVoices.slice(0, 20).forEach((v) => {
+    const opt = document.createElement('option');
+    opt.value = v.voiceURI;
+    opt.textContent = `${v.name} (${v.lang})`;
+    sel.appendChild(opt);
+  });
+  sel.value = prev;
 }
 
 if (synth && typeof synth.onvoiceschanged !== 'undefined') {
   synth.onvoiceschanged = loadEnglishVoice;
 }
 
-function speakText(text, rate = 0.88) {
-  if (!synth || !text) return;
+async function playOnlineWordFallback(word, slow = false) {
+  if (!settings.onlineAudio || !navigator.onLine || !word) return false;
+  const cleanWord = word.trim().toLowerCase();
+  if (!/^[a-z\-]+$/.test(cleanWord)) return false;
+
+  try {
+    let audioUrl = mp3UrlCache.get(cleanWord);
+    if (audioUrl === undefined) {
+      const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord)}`);
+      if (resp.ok) {
+        const data = await resp.json();
+        const phonetics = Array.isArray(data) && data[0] && Array.isArray(data[0].phonetics) ? data[0].phonetics : [];
+        const usEntry = phonetics.find((p) => p.audio && p.audio.includes('-us')) || phonetics.find((p) => p.audio);
+        audioUrl = usEntry ? usEntry.audio : '';
+      } else {
+        audioUrl = '';
+      }
+      mp3UrlCache.set(cleanWord, audioUrl);
+    }
+
+    if (audioUrl) {
+      activatePlaybackAudioSession();
+      htmlAudioPlayer.pause();
+      htmlAudioPlayer.src = audioUrl;
+      htmlAudioPlayer.playbackRate = slow ? 0.72 : 1.0;
+      await htmlAudioPlayer.play();
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function speakText(text, rate = 0.88, options = {}) {
+  if (!text) return;
+  activatePlaybackAudioSession();
+  clearTimeout(speechWatchdog);
+
+  try { htmlAudioPlayer.pause(); } catch (e) {}
+
+  if (!synth) {
+    if (options.fallbackWord) playOnlineWordFallback(options.fallbackWord, rate < 0.7);
+    return;
+  }
+
   if (!englishVoice) loadEnglishVoice();
 
-  const wasSpeaking = synth.speaking || synth.pending;
-  synth.cancel();
+  // MUST run 100% synchronously inside the tap handler for iOS Safari / Standalone PWA!
+  try {
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+    }
+    if (synth.paused) {
+      synth.resume();
+    }
+  } catch (e) {}
 
-  const doSpeak = () => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    if (englishVoice) u.voice = englishVoice;
-    u.rate = rate;
-    u.pitch = 1.0;
-    synth.speak(u);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  if (englishVoice) {
+    u.voice = englishVoice;
+  }
+  u.rate = rate;
+  u.pitch = 1.0;
+  u.volume = 1.0;
+
+  let started = false;
+  u.onstart = () => {
+    started = true;
+    clearTimeout(speechWatchdog);
+  };
+  u.onerror = () => {
+    clearTimeout(speechWatchdog);
+    if (options.fallbackWord && !started) {
+      playOnlineWordFallback(options.fallbackWord, rate < 0.7);
+    }
+  };
+  u.onend = () => {
+    clearTimeout(speechWatchdog);
   };
 
-  // Tiny delay after cancel prevents iOS Safari from silently dropping speech
-  if (wasSpeaking) {
-    setTimeout(doSpeak, 55);
-  } else {
-    doSpeak();
+  // Retain strong reference so iOS WebKit garbage collector never drops the utterance
+  activeUtterance = u;
+  synth.speak(u);
+
+  // Watchdog: if iOS standalone PWA speechSynthesis stalls silently, trigger real MP3 audio fallback
+  if (options.fallbackWord) {
+    speechWatchdog = setTimeout(async () => {
+      if (!started) {
+        const played = await playOnlineWordFallback(options.fallbackWord, rate < 0.7);
+        if (!played && isIOS && options.fromUserTap) {
+          showToast('🔇 Si no se oye en iPhone, quita el Modo Silencio (🔕) y sube el volumen.', 3800);
+        }
+      }
+    }, 680);
   }
 }
 
-function speakCurrentWord(slow = false) {
+function speakCurrentWord(slow = false, fromUserTap = false) {
   if (!currentItem) return;
   ensureAudioContext();
-  speakText(currentItem.word, slow ? 0.58 : 0.88);
+  speakText(currentItem.word, slow ? 0.58 : 0.88, {
+    fallbackWord: currentItem.word,
+    fromUserTap
+  });
 }
 
 function speakLetterByLetter(word) {
@@ -492,7 +635,12 @@ function nextWord(shouldSpeak = true) {
   }
 
   if (shouldSpeak) {
-    setTimeout(() => speakCurrentWord(false), 320);
+    if (isIOS) {
+      // Synchronous call preserves the iOS user-gesture audio permission
+      speakCurrentWord(false, false);
+    } else {
+      setTimeout(() => speakCurrentWord(false, false), 260);
+    }
   }
 }
 
@@ -1164,9 +1312,11 @@ function renderParentsModal() {
 
   // Settings controls
   $('optSounds').checked = settings.sounds;
+  $('optOnlineAudio').checked = settings.onlineAudio !== false;
   $('optSpanishHint').checked = settings.spanishHint;
   $('optVirtualKb').checked = settings.virtualKb;
   $('optChallengeTime').value = String(settings.challengeTime || 25);
+  populateVoiceSelect();
 }
 
 // ---------------- Live Update Engine (GitHub Pages + Service Worker) ----------------
@@ -1404,8 +1554,8 @@ function bindEvents() {
   };
 
   // Audio & Clues
-  $('listenBtn').onclick = () => speakCurrentWord(false);
-  $('slowBtn').onclick = () => speakCurrentWord(true);
+  $('listenBtn').onclick = () => speakCurrentWord(false, true);
+  $('slowBtn').onclick = () => speakCurrentWord(true, true);
   $('defBtn').onclick = () => showClue('def');
   $('sentBtn').onclick = () => showClue('sent');
   $('speakClueBtn').onclick = () => {
@@ -1524,6 +1674,21 @@ function bindEvents() {
 
   // Settings toggles
   $('optSounds').onchange = (e) => { settings.sounds = e.target.checked; saveSettings(); };
+  $('optOnlineAudio').onchange = (e) => { settings.onlineAudio = e.target.checked; saveSettings(); };
+  $('optVoiceSelect').onchange = (e) => {
+    settings.voiceURI = e.target.value;
+    saveSettings();
+    englishVoice = null;
+    loadEnglishVoice();
+    speakText('Spelling Bee ready!', 0.9);
+  };
+  $('testVoiceBtn').onclick = () => {
+    ensureAudioContext();
+    speakText('Submarine. Forecast. Spelling Bee ready!', 0.88, {
+      fallbackWord: 'submarine',
+      fromUserTap: true
+    });
+  };
   $('optSpanishHint').onchange = (e) => { settings.spanishHint = e.target.checked; saveSettings(); };
   $('optVirtualKb').onchange = (e) => {
     settings.virtualKb = e.target.checked;
@@ -1603,6 +1768,7 @@ function restoreOrStartSession() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  activatePlaybackAudioSession();
   loadAllStorage();
   loadEnglishVoice();
   bindEvents();

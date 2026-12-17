@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spelling-bee-pro-v2.0.0';
+const CACHE_NAME = 'spelling-bee-pro-v2.1.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -40,7 +40,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for palabras.json and app shell so updates always arrive cleanly
   const isIcon = url.pathname.includes('/icons/');
   if (isIcon) {
     event.respondWith(
@@ -63,7 +62,6 @@ self.addEventListener('fetch', (event) => {
       .then((resp) => {
         if (resp && resp.ok) {
           const copy = resp.clone();
-          // Ignore query strings when updating the canonical cached file
           const cleanUrl = url.origin + url.pathname;
           caches.open(CACHE_NAME).then((cache) => cache.put(cleanUrl, copy));
         }
