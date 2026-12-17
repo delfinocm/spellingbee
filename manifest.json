@@ -1,0 +1,26 @@
+{
+  "name": "Spelling Bee Champion Pro",
+  "short_name": "Spelling Bee",
+  "description": "Entrenador profesional de Spelling Bee con teclado propio, pistas de concurso, modo reto y repaso de errores.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffdf7",
+  "theme_color": "#1e3a8a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

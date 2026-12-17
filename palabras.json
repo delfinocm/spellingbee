@@ -1,0 +1,695 @@
+{
+  "packVersion": "1.0.0",
+  "updatedAt": "2026-12-16",
+  "releaseNotes": "Incluye la lista semanal Prefijos sub-/fore- (15 palabras) y la Lista Maestra (97 palabras) con definiciones y oraciones.",
+  "lists": [
+    {
+      "id": "prefijos-sub-fore",
+      "name": "Semana Actual: Prefijos sub- / fore-",
+      "badge": "Nueva",
+      "description": "15 palabras enfocadas en los prefijos sub- y fore- con definición y oración de ejemplo.",
+      "words": [
+        {
+          "word": "submerged",
+          "def": "Completely under the surface of water or another liquid.",
+          "es": "sumergido",
+          "sentence": "The ancient ship stayed submerged at the bottom of the ocean for centuries."
+        },
+        {
+          "word": "foreground",
+          "def": "The part of a view or picture that is nearest to the observer.",
+          "es": "primer plano",
+          "sentence": "In the painting, a bright red barn stands in the foreground with mountains behind it."
+        },
+        {
+          "word": "submarine",
+          "def": "A vessel capable of traveling and operating deep underwater.",
+          "es": "submarino",
+          "sentence": "The scientists rode inside a yellow submarine to explore the coral reef."
+        },
+        {
+          "word": "substandard",
+          "def": "Below the usual or required level of quality.",
+          "es": "por debajo del estándar / deficiente",
+          "sentence": "The inspector rejected the substandard bricks before building the bridge."
+        },
+        {
+          "word": "subdivide",
+          "def": "To divide something that has already been divided into smaller parts.",
+          "es": "subdividir",
+          "sentence": "The teacher asked us to subdivide the large project into three smaller tasks."
+        },
+        {
+          "word": "forewarned",
+          "def": "Informed or warned in advance about a possible danger or problem.",
+          "es": "advertido de antemano",
+          "sentence": "Because we were forewarned about the snowstorm, we bought extra food early."
+        },
+        {
+          "word": "forecast",
+          "def": "A prediction or estimate of future events, especially the weather.",
+          "es": "pronóstico",
+          "sentence": "According to the morning weather forecast, it will be sunny all weekend."
+        },
+        {
+          "word": "foresight",
+          "def": "The ability to predict or plan wisely for what will happen in the future.",
+          "es": "previsión / visión de futuro",
+          "sentence": "She had the foresight to pack an umbrella even though the sky looked clear."
+        },
+        {
+          "word": "foretell",
+          "def": "To predict or say what will happen in the future.",
+          "es": "predecir / pronosticar",
+          "sentence": "Dark clouds on the horizon often foretell a heavy afternoon rain."
+        },
+        {
+          "word": "forearm",
+          "def": "The part of a person's arm extending from the elbow to the wrist.",
+          "es": "antebrazo",
+          "sentence": "The tennis player wore a sweatband around his right forearm during the match."
+        },
+        {
+          "word": "subway",
+          "def": "An underground electric railroad system in a large city.",
+          "es": "metro / tren subterráneo",
+          "sentence": "We took the subway downtown so we would not get stuck in traffic."
+        },
+        {
+          "word": "subtitle",
+          "def": "Words shown at the bottom of a movie screen to translate or transcribe dialogue.",
+          "es": "subtítulo",
+          "sentence": "Turning on the English subtitle helped me understand every word in the film."
+        },
+        {
+          "word": "forehead",
+          "def": "The part of the face above the eyebrows and below the hairline.",
+          "es": "frente",
+          "sentence": "My mom gently touched my forehead to check if I had a fever."
+        },
+        {
+          "word": "foreshadow",
+          "def": "To give a warning or hint in a story about a future event.",
+          "es": "presagiar / anticipar",
+          "sentence": "The mysterious footprints in chapter one foreshadow an exciting discovery later."
+        },
+        {
+          "word": "forewarn",
+          "def": "To warn someone in advance of something that is going to happen.",
+          "es": "advertir con anticipación",
+          "sentence": "Park rangers forewarn hikers whenever a storm is approaching the trail."
+        }
+      ]
+    },
+    {
+      "id": "lista-maestra-96",
+      "name": "Lista Maestra Spelling Bee",
+      "badge": "97 palabras",
+      "description": "Entrenamiento completo con 97 palabras oficiales (incluye mayúsculas en nombres propios).",
+      "words": [
+        {
+          "word": "adventure",
+          "def": "An exciting, unusual, or daring experience.",
+          "es": "aventura",
+          "sentence": "Camping under the stars was our favorite family adventure."
+        },
+        {
+          "word": "answer",
+          "def": "A spoken or written reply to a question.",
+          "es": "respuesta",
+          "sentence": "Please raise your hand when you know the correct answer."
+        },
+        {
+          "word": "because",
+          "def": "For the reason that.",
+          "es": "porque",
+          "sentence": "We stayed indoors because it started to rain heavily."
+        },
+        {
+          "word": "believe",
+          "def": "To accept that something is true or real.",
+          "es": "creer",
+          "sentence": "I believe that practicing every day helps you improve."
+        },
+        {
+          "word": "breakfast",
+          "def": "The first meal eaten in the morning.",
+          "es": "desayuno",
+          "sentence": "She ate warm pancakes and fruit for breakfast before school."
+        },
+        {
+          "word": "calendar",
+          "def": "A chart showing the days, weeks, and months of a year.",
+          "es": "calendario",
+          "sentence": "We circled the contest date in red on the kitchen calendar."
+        },
+        {
+          "word": "careful",
+          "def": "Taking care to avoid danger or mistakes.",
+          "es": "cuidadoso",
+          "sentence": "Be careful when carrying the glass pitcher across the room."
+        },
+        {
+          "word": "change",
+          "def": "To make or become different.",
+          "es": "cambiar",
+          "sentence": "Leaves change from green to bright orange in the autumn."
+        },
+        {
+          "word": "children",
+          "def": "Young human beings; the plural of child.",
+          "es": "niños",
+          "sentence": "The children laughed as they played tag in the park."
+        },
+        {
+          "word": "city",
+          "def": "A large and important town where many people live.",
+          "es": "ciudad",
+          "sentence": "Tall buildings light up the night sky across the busy city."
+        },
+        {
+          "word": "Tuesday",
+          "def": "The day of the week after Monday and before Wednesday.",
+          "es": "martes",
+          "sentence": "Our soccer practice takes place every Tuesday afternoon."
+        },
+        {
+          "word": "complete",
+          "def": "Having all necessary parts; to finish something.",
+          "es": "completo / completar",
+          "sentence": "He needed just one last piece to complete the puzzle."
+        },
+        {
+          "word": "country",
+          "def": "A nation with its own government and borders.",
+          "es": "país",
+          "sentence": "Each country sent its best athletes to the international games."
+        },
+        {
+          "word": "cousin",
+          "def": "A child of one's aunt or uncle.",
+          "es": "primo / prima",
+          "sentence": "My cousin from another city is coming to visit us this summer."
+        },
+        {
+          "word": "curious",
+          "def": "Eager to know or learn something new.",
+          "es": "curioso",
+          "sentence": "The curious puppy sniffed every corner of the backyard."
+        },
+        {
+          "word": "danger",
+          "def": "The possibility of suffering harm or injury.",
+          "es": "peligro",
+          "sentence": "The lifeguard blew his whistle to warn swimmers of the danger."
+        },
+        {
+          "word": "decide",
+          "def": "To make a choice after thinking about options.",
+          "es": "decidir",
+          "sentence": "It took us five minutes to decide which ice cream flavor to order."
+        },
+        {
+          "word": "different",
+          "def": "Not the same as another or each other.",
+          "es": "diferente",
+          "sentence": "Every snowflake has a completely different pattern."
+        },
+        {
+          "word": "discover",
+          "def": "To find something unexpectedly or for the first time.",
+          "es": "descubrir",
+          "sentence": "Astronomers use powerful telescopes to discover distant planets."
+        },
+        {
+          "word": "doctor",
+          "def": "A qualified person trained to treat sick or injured people.",
+          "es": "doctor / médico",
+          "sentence": "The friendly doctor listened to my heartbeat with a stethoscope."
+        },
+        {
+          "word": "energy",
+          "def": "The strength and vitality required for activity.",
+          "es": "energía",
+          "sentence": "A healthy snack gives you energy to finish the race."
+        },
+        {
+          "word": "enough",
+          "def": "As much or as many as required.",
+          "es": "suficiente",
+          "sentence": "Make sure you drink enough water after exercising."
+        },
+        {
+          "word": "evening",
+          "def": "The part of the day between late afternoon and night.",
+          "es": "tarde-noche",
+          "sentence": "Fireflies began to glow in the garden during the cool evening."
+        },
+        {
+          "word": "excited",
+          "def": "Very enthusiastic and eager about something.",
+          "es": "emocionado",
+          "sentence": "The students were excited to go on the science museum trip."
+        },
+        {
+          "word": "family",
+          "def": "A group of people related by blood, marriage, or adoption.",
+          "es": "familia",
+          "sentence": "Our whole family gathered around the table for dinner."
+        },
+        {
+          "word": "favorite",
+          "def": "Preferred above all others of the same kind.",
+          "es": "favorito",
+          "sentence": "Blue is her favorite color for backpacks and notebooks."
+        },
+        {
+          "word": "forest",
+          "def": "A large area covered mainly with trees and wildlife.",
+          "es": "bosque",
+          "sentence": "We spotted a family of deer walking quietly through the forest."
+        },
+        {
+          "word": "friendly",
+          "def": "Kind, pleasant, and helpful toward others.",
+          "es": "amigable",
+          "sentence": "The friendly neighbor waved to us every morning."
+        },
+        {
+          "word": "future",
+          "def": "The time that is still to come.",
+          "es": "futuro",
+          "sentence": "She dreams of designing electric airplanes in the future."
+        },
+        {
+          "word": "government",
+          "def": "The group of people with the authority to govern a country or state.",
+          "es": "gobierno",
+          "sentence": "The local government built a new public park for the community."
+        },
+        {
+          "word": "grocery",
+          "def": "A store that sells food and household supplies.",
+          "es": "tienda de comestibles / supermercado",
+          "sentence": "Dad went to the grocery store to buy fresh apples and milk."
+        },
+        {
+          "word": "helpful",
+          "def": "Giving or ready to give help to others.",
+          "es": "servicial / útil",
+          "sentence": "The librarian was very helpful when I searched for a history book."
+        },
+        {
+          "word": "hospital",
+          "def": "A building where sick or injured people receive medical care.",
+          "es": "hospital",
+          "sentence": "Nurses and doctors work day and night at the city hospital."
+        },
+        {
+          "word": "important",
+          "def": "Of great significance or value.",
+          "es": "importante",
+          "sentence": "Getting plenty of sleep is important before a big test."
+        },
+        {
+          "word": "information",
+          "def": "Facts or details provided or learned about something.",
+          "es": "información",
+          "sentence": "The encyclopedia has useful information about volcanoes."
+        },
+        {
+          "word": "journey",
+          "def": "An act of traveling from one place to another.",
+          "es": "viaje / travesía",
+          "sentence": "The long train journey across the mountains took six hours."
+        },
+        {
+          "word": "library",
+          "def": "A place containing collections of books for people to read or borrow.",
+          "es": "biblioteca",
+          "sentence": "I borrowed three mystery novels from the school library."
+        },
+        {
+          "word": "mountain",
+          "def": "A large natural elevation of the earth's surface rising steeply.",
+          "es": "montaña",
+          "sentence": "Snow stayed on the highest peak of the mountain until June."
+        },
+        {
+          "word": "music",
+          "def": "Vocal or instrumental sounds combined to produce harmony.",
+          "es": "música",
+          "sentence": "Soft guitar music filled the auditorium before the show began."
+        },
+        {
+          "word": "musician",
+          "def": "A person who plays a musical instrument or writes music.",
+          "es": "músico",
+          "sentence": "The talented musician practiced the violin for two hours every day."
+        },
+        {
+          "word": "neighborhood",
+          "def": "A district or area where people live near one another.",
+          "es": "vecindario / colonia",
+          "sentence": "Everyone in our neighborhood decorated their front yard for the holidays."
+        },
+        {
+          "word": "picture",
+          "def": "A painting, drawing, or photograph.",
+          "es": "imagen / foto / dibujo",
+          "sentence": "We took a group picture in front of the waterfall."
+        },
+        {
+          "word": "planet",
+          "def": "A large round object in space that orbits a star.",
+          "es": "planeta",
+          "sentence": "Saturn is a giant planet famous for its bright icy rings."
+        },
+        {
+          "word": "practice",
+          "def": "Repeated exercise or rehearsal to improve a skill.",
+          "es": "práctica / practicar",
+          "sentence": "Daily spelling practice builds confidence for the competition."
+        },
+        {
+          "word": "problem",
+          "def": "A matter or situation that needs to be solved.",
+          "es": "problema",
+          "sentence": "Working together helped the team solve the math problem quickly."
+        },
+        {
+          "word": "question",
+          "def": "A sentence worded to ask for information.",
+          "es": "pregunta",
+          "sentence": "The judge answered her question about the word's origin."
+        },
+        {
+          "word": "receive",
+          "def": "To be given, presented with, or paid something.",
+          "es": "recibir",
+          "sentence": "Every participant will receive a certificate at the end of the contest."
+        },
+        {
+          "word": "remember",
+          "def": "To bring a past fact or experience back to mind.",
+          "es": "recordar",
+          "sentence": "Please remember to capitalize proper nouns when spelling."
+        },
+        {
+          "word": "science",
+          "def": "The study of the natural world through observation and experiment.",
+          "es": "ciencia",
+          "sentence": "In science class today, we learned how magnets attract metal."
+        },
+        {
+          "word": "season",
+          "def": "Each of the four divisions of the year: spring, summer, autumn, winter.",
+          "es": "estación del año",
+          "sentence": "Spring is the season when flowers begin to bloom."
+        },
+        {
+          "word": "sentence",
+          "def": "A set of words that expresses a complete thought.",
+          "es": "oración / frase",
+          "sentence": "Every sentence begins with a capital letter and ends with punctuation."
+        },
+        {
+          "word": "special",
+          "def": "Better, greater, or different from what is usual.",
+          "es": "especial",
+          "sentence": "Grandma baked a special chocolate cake for my birthday."
+        },
+        {
+          "word": "story",
+          "def": "An account of imaginary or real people and events.",
+          "es": "historia / cuento",
+          "sentence": "The author read an exciting story about a brave explorer."
+        },
+        {
+          "word": "surprise",
+          "def": "An unexpected event, fact, or gift.",
+          "es": "sorpresa",
+          "sentence": "The hidden treasure chest was a wonderful surprise."
+        },
+        {
+          "word": "temperature",
+          "def": "The degree of heat or cold present in a substance or object.",
+          "es": "temperatura",
+          "sentence": "The desert temperature drops quickly after sunset."
+        },
+        {
+          "word": "together",
+          "def": "With or in proximity to another person or people.",
+          "es": "juntos",
+          "sentence": "Let us build the tallest sandcastle on the beach together."
+        },
+        {
+          "word": "travel",
+          "def": "To make a journey, typically of some length.",
+          "es": "viajar",
+          "sentence": "Many birds travel thousands of miles south for the winter."
+        },
+        {
+          "word": "trouble",
+          "def": "Difficulty, problems, or worry.",
+          "es": "problema / dificultad",
+          "sentence": "She had no trouble spelling the hardest word in the final round."
+        },
+        {
+          "word": "vegetable",
+          "def": "A plant or part of a plant used as food, such as broccoli or carrot.",
+          "es": "verdura / vegetal",
+          "sentence": "Broccoli is a nutritious green vegetable full of vitamins."
+        },
+        {
+          "word": "village",
+          "def": "A small community or group of houses in a rural area.",
+          "es": "pueblo / aldea",
+          "sentence": "A stone bridge connected the quiet village to the valley."
+        },
+        {
+          "word": "weather",
+          "def": "The state of the atmosphere regarding heat, wind, rain, or sun.",
+          "es": "clima / tiempo",
+          "sentence": "Check the weather before choosing whether to wear a coat."
+        },
+        {
+          "word": "weekend",
+          "def": "Saturday and Sunday, the end of the week.",
+          "es": "fin de semana",
+          "sentence": "We are planning a bike ride at the park this weekend."
+        },
+        {
+          "word": "welcome",
+          "def": "A warm greeting to someone arriving.",
+          "es": "bienvenido / bienvenida",
+          "sentence": "A colorful banner hung at the entrance to welcome the visitors."
+        },
+        {
+          "word": "wonder",
+          "def": "A feeling of amazement, or a desire to know something.",
+          "es": "asombro / preguntarse",
+          "sentence": "I wonder how many stars are visible through that telescope."
+        },
+        {
+          "word": "writer",
+          "def": "A person who writes books, stories, or articles.",
+          "es": "escritor / escritora",
+          "sentence": "The young writer filled two notebooks with poems and adventures."
+        },
+        {
+          "word": "suddenly",
+          "def": "Quickly and unexpectedly.",
+          "es": "de repente",
+          "sentence": "The lights went out suddenly during the thunderstorm."
+        },
+        {
+          "word": "quickly",
+          "def": "At a fast speed; rapidly.",
+          "es": "rápidamente",
+          "sentence": "The rabbit hopped quickly into its burrow."
+        },
+        {
+          "word": "quietly",
+          "def": "In a quiet manner, with little or no noise.",
+          "es": "en silencio / silenciosamente",
+          "sentence": "Everyone walked quietly down the hallway near the classrooms."
+        },
+        {
+          "word": "finally",
+          "def": "After a long time or at the end of a series of events.",
+          "es": "finalmente",
+          "sentence": "After weeks of training, the championship day finally arrived."
+        },
+        {
+          "word": "bright",
+          "def": "Giving out or reflecting a lot of light; clever.",
+          "es": "brillante",
+          "sentence": "A bright shooting star streaked across the dark sky."
+        },
+        {
+          "word": "build",
+          "def": "To construct something by putting parts together.",
+          "es": "construir",
+          "sentence": "Engineers design strong bridges before workers build them."
+        },
+        {
+          "word": "camera",
+          "def": "A device used for taking photographs or recording video.",
+          "es": "cámara",
+          "sentence": "He adjusted the lens on his camera to photograph the eagle."
+        },
+        {
+          "word": "direction",
+          "def": "A course along which someone or something moves.",
+          "es": "dirección",
+          "sentence": "A compass needle always points in the north direction."
+        },
+        {
+          "word": "exercise",
+          "def": "Physical activity done to stay strong and healthy.",
+          "es": "ejercicio",
+          "sentence": "Swimming and running are great forms of daily exercise."
+        },
+        {
+          "word": "factory",
+          "def": "A building where goods are manufactured in large quantities.",
+          "es": "fábrica",
+          "sentence": "Robots help assemble car doors inside the modern factory."
+        },
+        {
+          "word": "history",
+          "def": "The study of past events and human civilization.",
+          "es": "historia",
+          "sentence": "We visited a museum to learn about ancient Mayan history."
+        },
+        {
+          "word": "language",
+          "def": "The system of spoken or written words used by people to communicate.",
+          "es": "idioma / lenguaje",
+          "sentence": "Learning a second language opens doors to new cultures."
+        },
+        {
+          "word": "machine",
+          "def": "A device with moving parts that performs a specific task.",
+          "es": "máquina",
+          "sentence": "The washing machine spun loudly as it rinsed the clothes."
+        },
+        {
+          "word": "message",
+          "def": "A written or spoken piece of information sent to someone.",
+          "es": "mensaje",
+          "sentence": "She left a cheerful thank-you message on the whiteboard."
+        },
+        {
+          "word": "Japan",
+          "def": "An island country in East Asia famous for cherry blossoms and technology.",
+          "es": "Japón",
+          "sentence": "Mount Fuji is the tallest mountain in Japan."
+        },
+        {
+          "word": "measure",
+          "def": "To find the exact size, length, or amount of something.",
+          "es": "medir",
+          "sentence": "Use a wooden ruler to measure the length of the rectangle."
+        },
+        {
+          "word": "nature",
+          "def": "The physical world including plants, animals, and landscapes.",
+          "es": "naturaleza",
+          "sentence": "Hiking in the canyon lets you enjoy the beauty of nature."
+        },
+        {
+          "word": "opinion",
+          "def": "A personal view or judgment about something.",
+          "es": "opinión",
+          "sentence": "Everyone shared their opinion about which book to read next."
+        },
+        {
+          "word": "ocean",
+          "def": "A very large expanse of salt water covering most of the Earth.",
+          "es": "océano",
+          "sentence": "Blue whales migrate thousands of miles across the Pacific ocean."
+        },
+        {
+          "word": "protect",
+          "def": "To keep someone or something safe from harm or damage.",
+          "es": "proteger",
+          "sentence": "Wearing a helmet helps protect your head while riding a bike."
+        },
+        {
+          "word": "reward",
+          "def": "Something given in recognition of effort or achievement.",
+          "es": "recompensa",
+          "sentence": "Earning a gold medal was a great reward for his hard work."
+        },
+        {
+          "word": "Thursday",
+          "def": "The day of the week after Wednesday and before Friday.",
+          "es": "jueves",
+          "sentence": "Our robotics club meets every Thursday after school."
+        },
+        {
+          "word": "solution",
+          "def": "A means of solving a problem or difficult situation.",
+          "es": "solución",
+          "sentence": "She tested two ideas before finding the best solution."
+        },
+        {
+          "word": "student",
+          "def": "A person who is studying at a school or university.",
+          "es": "estudiante",
+          "sentence": "Each student stepped up to the microphone with confidence."
+        },
+        {
+          "word": "subject",
+          "def": "An area of knowledge studied in school.",
+          "es": "materia / asignatura",
+          "sentence": "Mathematics is his favorite subject this semester."
+        },
+        {
+          "word": "success",
+          "def": "The accomplishment of an aim or purpose.",
+          "es": "éxito",
+          "sentence": "Patience and teamwork were the secrets to their success."
+        },
+        {
+          "word": "teamwork",
+          "def": "The combined effort of a group working effectively together.",
+          "es": "trabajo en equipo",
+          "sentence": "Winning the relay race required speed and great teamwork."
+        },
+        {
+          "word": "think",
+          "def": "To use your mind to consider or reason about something.",
+          "es": "pensar",
+          "sentence": "Take a deep breath and think carefully before spelling."
+        },
+        {
+          "word": "toward",
+          "def": "In the direction of someone or something.",
+          "es": "hacia",
+          "sentence": "The little bee flew straight toward the golden trophy."
+        },
+        {
+          "word": "visitor",
+          "def": "A person visiting a place or another person.",
+          "es": "visitante",
+          "sentence": "Every visitor at the botanical garden received a trail map."
+        },
+        {
+          "word": "useful",
+          "def": "Able to be used for a practical purpose; helpful.",
+          "es": "útil",
+          "sentence": "Knowing prefixes is very useful for spelling long English words."
+        },
+        {
+          "word": "activity",
+          "def": "Something that a person or group does for fun or learning.",
+          "es": "actividad",
+          "sentence": "Our favorite classroom activity is the Friday spelling bee."
+        }
+      ]
+    }
+  ]
+}

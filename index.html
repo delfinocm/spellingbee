@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Spelling Bee Champion Pro 🐝</title>
+  <meta name="description" content="Entrenador profesional de Spelling Bee para iPhone, Android y PC con teclado sin autocorrector, modo reto y actualización de palabras.">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Spelling Bee">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button id="profileBtn" class="profile-pill" type="button" title="Cambiar nombre y avatar">
+        <span id="profileAvatar" class="profile-avatar">🐝</span>
+        <span class="profile-text">
+          <span class="profile-greeting">Spelling Bee Pro</span>
+          <strong id="profileName">Campeón</strong>
+        </span>
+        <span class="edit-mini">✏️</span>
+      </button>
+
+      <div class="top-actions">
+        <button id="listsBtn" class="icon-btn" type="button" title="Listas de palabras" aria-label="Listas de palabras">
+          📚
+        </button>
+        <button id="parentsBtn" class="icon-btn" type="button" title="Progreso y Panel de Padres" aria-label="Progreso y Panel de Padres">
+          📊
+        </button>
+        <button id="updateBtn" class="icon-btn" type="button" title="Buscar actualización" aria-label="Buscar actualización">
+          🔄
+          <span id="updateDot" class="update-dot hidden"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Update Available Slim Banner -->
+    <div id="updateBanner" class="update-banner hidden">
+      <span id="updateBannerText">✨ ¡Hay una actualización disponible!</span>
+      <button id="applyUpdateBtn" class="banner-btn" type="button">Actualizar</button>
+    </div>
+
+    <!-- List Chip + Game Mode Bar -->
+    <section class="control-bar">
+      <button id="activeListChip" class="list-chip" type="button">
+        <span class="list-chip-icon">📋</span>
+        <span id="activeListName" class="list-chip-name">Cargando lista...</span>
+        <span class="list-chip-caret">▾</span>
+      </button>
+
+      <div class="mode-switch" role="tablist" aria-label="Modo de juego">
+        <button id="modePracticeBtn" class="mode-tab active" type="button" role="tab" aria-selected="true">🎯 Práctica</button>
+        <button id="modeChallengeBtn" class="mode-tab" type="button" role="tab" aria-selected="false">⚡ Reto</button>
+      </div>
+    </section>
+
+    <!-- Progress Track & Mini Stats -->
+    <section class="progress-section">
+      <div class="track-wrap">
+        <div class="track">
+          <div id="progressBarFill" class="progress-bar-fill"></div>
+          <div id="avatarBee" class="avatar-bee">🐝</div>
+          <div class="trophy">🏆</div>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-pill">
+          <span class="stat-label">Faltan</span>
+          <strong id="statRemaining">0</strong>
+        </div>
+        <div class="stat-pill streak">
+          <span class="stat-label">Racha</span>
+          <strong id="statStreak">0 🔥</strong>
+        </div>
+        <div class="stat-pill ok">
+          <span class="stat-label">Bien</span>
+          <strong id="statSuccess">0</strong>
+        </div>
+        <button id="statErrorsBtn" class="stat-pill err" type="button" title="Toca para repasar solo errores">
+          <span class="stat-label">Errores</span>
+          <strong id="statErrors">0</strong>
+        </button>
+      </div>
+
+      <!-- Challenge HUD (visible only in Challenge Mode) -->
+      <div id="challengeHud" class="challenge-hud hidden">
+        <div class="hud-left">
+          <span id="challengeHearts" class="hearts" aria-label="Vidas">❤️❤️❤️</span>
+          <span id="challengeScore" class="score-badge">0 pts</span>
+        </div>
+        <div class="timer-bar-wrap">
+          <div id="timerBarFill" class="timer-bar-fill"></div>
+        </div>
+        <span id="timerText" class="timer-text">25s</span>
+      </div>
+    </section>
+
+    <!-- Main Interactive Stage -->
+    <main class="stage">
+      <!-- Active Round View -->
+      <div id="playView" class="play-view">
+        <!-- Audio & Clues Toolbar -->
+        <div class="audio-row">
+          <button id="listenBtn" class="btn-listen" type="button">
+            <span>🔊</span>
+            <span>Escuchar</span>
+          </button>
+          <button id="slowBtn" class="chip-btn" type="button" title="Escuchar lento">🐢 Lento</button>
+          <button id="defBtn" class="chip-btn" type="button" title="Definición de la palabra">📖 Pista</button>
+          <button id="sentBtn" class="chip-btn" type="button" title="Oración de ejemplo">💬 Oración</button>
+          <button id="blindBtn" class="chip-btn" type="button" title="Modo Concurso: ocultar letras">🙈 Ocultar</button>
+        </div>
+
+        <!-- Clue Drawer (Definition / Sentence) -->
+        <div id="clueBox" class="clue-box hidden">
+          <div class="clue-header">
+            <span id="clueLabel" class="clue-label">📖 Definición</span>
+            <button id="speakClueBtn" class="clue-speak-btn" type="button" title="Escuchar pista">🔊 Oír</button>
+          </div>
+          <p id="clueText" class="clue-text"></p>
+          <p id="clueSubText" class="clue-subtext hidden"></p>
+        </div>
+
+        <!-- Word Display Box -->
+        <div class="word-box-wrap">
+          <div id="reviewModeBadge" class="review-mode-badge hidden">🔄 MODO REPASO DE ERRORES</div>
+          <div id="visualInput" class="word-input-visual" role="textbox" aria-readonly="true" aria-label="Palabra escrita">
+            <span class="placeholder-text">Toca 🔊 y deletrea aquí...</span>
+          </div>
+          <div id="shiftBadge" class="shift-badge hidden">MAYÚS</div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedbackArea" class="feedback-area hidden">
+          <div id="feedbackBanner" class="feedback-banner"></div>
+          <div id="correctAnswerBox" class="correct-answer-box hidden"></div>
+          <div id="mistakeActions" class="mistake-actions hidden">
+            <button id="spellAgainBtn" class="btn-mini-secondary" type="button">🔊 Deletrear</button>
+            <button id="nextWordBtn" class="btn-mini-primary" type="button">Siguiente ➡️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- End of Round / Victory View -->
+      <div id="endView" class="end-view hidden">
+        <div id="endMedal" class="end-medal">🏆</div>
+        <h2 id="endTitle" class="end-title">¡Ronda completada!</h2>
+        <p id="endSubtitle" class="end-subtitle"></p>
+
+        <div class="end-summary-grid">
+          <div class="end-stat">
+            <strong id="endAccuracy">100%</strong>
+            <span>Precisión</span>
+          </div>
+          <div class="end-stat">
+            <strong id="endBestStreak">0</strong>
+            <span>Mejor racha</span>
+          </div>
+          <div class="end-stat">
+            <strong id="endScoreOrErr">0</strong>
+            <span id="endThirdLabel">Por repasar</span>
+          </div>
+        </div>
+
+        <div id="endMistakesBox" class="end-mistakes-box hidden">
+          <div class="end-mistakes-title">🎯 Palabras para repasar (toca cualquiera para oírla):</div>
+          <div id="endMistakesTags" class="review-tags"></div>
+        </div>
+
+        <div class="end-buttons">
+          <button id="startReviewMistakesBtn" class="btn-primary-amber hidden" type="button">
+            🔄 Repasar Solo Errores (<span id="reviewCountLabel">0</span>)
+          </button>
+          <button id="playAgainBtn" class="btn-primary-navy" type="button">
+            🔁 Jugar Lista Completa
+          </button>
+          <button id="chooseAnotherListBtn" class="btn-outline" type="button">
+            📚 Elegir Otra Lista
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Built-in Anti-Autocorrect QWERTY Keyboard -->
+    <section id="virtualKeyboard" class="keyboard-area" aria-label="Teclado Spelling Bee">
+      <div class="kb-row">
+        <button class="kb-key" data-key="q" type="button">q</button>
+        <button class="kb-key" data-key="w" type="button">w</button>
+        <button class="kb-key" data-key="e" type="button">e</button>
+        <button class="kb-key" data-key="r" type="button">r</button>
+        <button class="kb-key" data-key="t" type="button">t</button>
+        <button class="kb-key" data-key="y" type="button">y</button>
+        <button class="kb-key" data-key="u" type="button">u</button>
+        <button class="kb-key" data-key="i" type="button">i</button>
+        <button class="kb-key" data-key="o" type="button">o</button>
+        <button class="kb-key" data-key="p" type="button">p</button>
+      </div>
+      <div class="kb-row kb-row-2">
+        <button class="kb-key" data-key="a" type="button">a</button>
+        <button class="kb-key" data-key="s" type="button">s</button>
+        <button class="kb-key" data-key="d" type="button">d</button>
+        <button class="kb-key" data-key="f" type="button">f</button>
+        <button class="kb-key" data-key="g" type="button">g</button>
+        <button class="kb-key" data-key="h" type="button">h</button>
+        <button class="kb-key" data-key="j" type="button">j</button>
+        <button class="kb-key" data-key="k" type="button">k</button>
+        <button class="kb-key" data-key="l" type="button">l</button>
+      </div>
+      <div class="kb-row">
+        <button id="kbShift" class="kb-key kb-fn kb-wide" data-action="shift" type="button" aria-label="Mayúsculas">⇧</button>
+        <button class="kb-key" data-key="z" type="button">z</button>
+        <button class="kb-key" data-key="x" type="button">x</button>
+        <button class="kb-key" data-key="c" type="button">c</button>
+        <button class="kb-key" data-key="v" type="button">v</button>
+        <button class="kb-key" data-key="b" type="button">b</button>
+        <button class="kb-key" data-key="n" type="button">n</button>
+        <button class="kb-key" data-key="m" type="button">m</button>
+        <button class="kb-key kb-fn kb-wide" data-action="backspace" type="button" aria-label="Borrar">⌫</button>
+      </div>
+      <div class="kb-row kb-row-bottom">
+        <button class="kb-key kb-fn kb-clear" data-action="clear" type="button">Limpiar</button>
+        <button class="kb-key kb-fn kb-symbol" data-key="-" type="button">-</button>
+        <button class="kb-key kb-fn kb-space" data-key=" " type="button">Espacio</button>
+        <button id="kbSubmit" class="kb-key kb-submit" data-action="submit" type="button">✓ Comprobar</button>
+      </div>
+    </section>
+
+    <!-- Desktop Keyboard Hint (when virtual keyboard is hidden on desktop) -->
+    <div id="desktopHintBar" class="desktop-hint-bar hidden">
+      <span>⌨️ Escribe con tu teclado físico · <b>Enter</b> comprobar · <b>Ctrl + Espacio</b> escuchar</span>
+      <button id="showKbBtn" class="link-btn" type="button">Mostrar teclado táctil</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- MODAL 1: Personalizar Alumno -->
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-compact">
+      <div class="modal-head">
+        <h3>🐝 Perfil del Participante</h3>
+        <button class="modal-close" data-close="profileModal" type="button">✕</button>
+      </div>
+      <p class="modal-desc">Personaliza tu nombre y tu abejita o avatar campeón.</p>
+
+      <label class="field-label" for="studentNameInput">Nombre del alumno</label>
+      <input id="studentNameInput" class="text-input" type="text" maxlength="22" placeholder="Ej. Mateo, Sofía, Alex...">
+
+      <label class="field-label">Elige tu avatar</label>
+      <div id="avatarPicker" class="avatar-picker">
+        <button type="button" class="avatar-opt selected" data-avatar="🐝">🐝</button>
+        <button type="button" class="avatar-opt" data-avatar="🏆">🏆</button>
+        <button type="button" class="avatar-opt" data-avatar="🚀">🚀</button>
+        <button type="button" class="avatar-opt" data-avatar="🦁">🦁</button>
+        <button type="button" class="avatar-opt" data-avatar="🌟">🌟</button>
+        <button type="button" class="avatar-opt" data-avatar="⚽">⚽</button>
+        <button type="button" class="avatar-opt" data-avatar="🦄">🦄</button>
+        <button type="button" class="avatar-opt" data-avatar="🎓">🎓</button>
+      </div>
+
+      <button id="saveProfileBtn" class="btn-primary-navy full-width" type="button">¡Listo para entrenar! 🚀</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Selector y Gestor de Listas -->
+  <div id="listsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-tall">
+      <div class="modal-head">
+        <h3>📚 Listas de Palabras</h3>
+        <button class="modal-close" data-close="listsModal" type="button">✕</button>
+      </div>
+
+      <div id="listsViewContainer" class="modal-body-scroll">
+        <div class="lists-top-actions">
+          <button id="openNewListBtn" class="btn-primary-amber full-width" type="button">➕ Agregar Nueva Lista</button>
+        </div>
+
+        <!-- Dynamic Difficult Words Card -->
+        <div id="hardWordsListCard" class="special-list-card hidden">
+          <div>
+            <strong>🎯 Palabras Más Difíciles (<span id="hardWordsCount">0</span>)</strong>
+            <p>Generada automáticamente con las palabras que más has fallado.</p>
+          </div>
+          <button id="practiceHardWordsBtn" class="btn-mini-amber" type="button">Repasar</button>
+        </div>
+
+        <h4 class="section-subhead">Listas Oficiales (actualizables desde GitHub)</h4>
+        <div id="officialListsContainer" class="lists-stack"></div>
+
+        <h4 class="section-subhead">Mis Listas Personalizadas</h4>
+        <div id="customListsContainer" class="lists-stack"></div>
+      </div>
+
+      <!-- Sub-view: Create/Edit Custom List -->
+      <div id="newListFormContainer" class="modal-body-scroll hidden">
+        <div class="subview-header">
+          <button id="backToListsBtn" class="link-btn" type="button">← Volver a listas</button>
+          <strong id="formListTitle">Nueva Lista</strong>
+        </div>
+
+        <label class="field-label" for="customListName">Nombre de la lista</label>
+        <input id="customListName" class="text-input" type="text" maxlength="45" placeholder="Ej. Semana 2: Prefijos pre- / un-">
+
+        <label class="field-label" for="customListWords">
+          Palabras (separadas por coma o una por línea)
+        </label>
+        <p class="helper-text">
+          Formato simple: <code>subway, forecast, Tuesday</code><br>
+          Formato con pista opcional: <code>subway | Underground train | We took the subway.</code>
+        </p>
+        <textarea id="customListWords" class="textarea-input" rows="7" placeholder="submerged, foreground, submarine..."></textarea>
+
+        <div class="form-actions">
+          <button id="saveCustomListBtn" class="btn-primary-navy full-width" type="button">💾 Guardar y Practicar</button>
+          <button id="copyJsonSnippetBtn" class="btn-outline full-width" type="button">📋 Copiar JSON para GitHub (palabras.json)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Panel de Padres, Progreso y Actualizaciones -->
+  <div id="parentsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-tall">
+      <div class="modal-head">
+        <h3>📊 Progreso y Ajustes</h3>
+        <button class="modal-close" data-close="parentsModal" type="button">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-ptab="summary" type="button">📈 Progreso</button>
+        <button class="modal-tab" data-ptab="updates" type="button">🔄 Actualizar</button>
+        <button class="modal-tab" data-ptab="settings" type="button">⚙️ Ajustes</button>
+      </div>
+
+      <!-- Tab 1: Progreso -->
+      <div id="ptab-summary" class="modal-body-scroll ptab-panel">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <strong id="kpiTotalWords">0</strong>
+            <span>Palabras practicadas</span>
+          </div>
+          <div class="kpi-card">
+            <strong id="kpiAccuracy">0%</strong>
+            <span>Precisión global</span>
+          </div>
+          <div class="kpi-card">
+            <strong id="kpiBestStreak">0 🔥</strong>
+            <span>Mejor racha</span>
+          </div>
+          <div class="kpi-card">
+            <strong id="kpiBestChallenge">0 pts</strong>
+            <span>Récord Reto</span>
+          </div>
+        </div>
+
+        <h4 class="section-subhead">🎯 Top palabras por reforzar</h4>
+        <div id="parentsHardWords" class="review-tags"></div>
+
+        <h4 class="section-subhead">🗓️ Sesiones recientes</h4>
+        <div id="sessionsHistoryList" class="history-list"></div>
+      </div>
+
+      <!-- Tab 2: Actualización e Instalación -->
+      <div id="ptab-updates" class="modal-body-scroll ptab-panel hidden">
+        <div class="version-box">
+          <div class="version-row"><span>Versión de la App:</span> <strong id="lblAppVersion">v2.0.0</strong></div>
+          <div class="version-row"><span>Paquete de Palabras:</span> <strong id="lblPackVersion">v1.0.0</strong></div>
+          <div class="version-row"><span>Última actualización:</span> <strong id="lblPackDate">—</strong></div>
+          <p id="lblPackNotes" class="version-notes"></p>
+        </div>
+
+        <button id="checkUpdateModalBtn" class="btn-primary-navy full-width" type="button">
+          🔄 Buscar actualización ahora
+        </button>
+        <p id="updateStatusMsg" class="update-status-msg"></p>
+
+        <div id="installPwaCard" class="install-box">
+          <h4>📲 Instalar en tu celular</h4>
+          <button id="nativeInstallBtn" class="btn-primary-amber full-width hidden" type="button">
+            ⬇️ Instalar App en este dispositivo
+          </button>
+          <div class="install-steps">
+            <p><strong>iPhone (Safari):</strong> Toca el botón <b>Compartir (⬆️)</b> abajo → <b>Agregar a pantalla de inicio</b>.</p>
+            <p><strong>Android (Chrome):</strong> Toca los <b>3 puntos (⋮)</b> arriba → <b>Instalar aplicación</b> o <b>Agregar a pantalla principal</b>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Ajustes -->
+      <div id="ptab-settings" class="modal-body-scroll ptab-panel hidden">
+        <div class="setting-row">
+          <div>
+            <strong>🔊 Efectos de sonido</strong>
+            <p>Sonidos al acertar, fallar o completar ronda.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optSounds" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>🇲🇽 Significado en español en pistas</strong>
+            <p>Muestra la traducción breve debajo de la definición en inglés.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optSpanishHint" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>⌨️ Teclado propio en pantalla</strong>
+            <p>Recomendado en iPhone y Android para evitar el autocorrector.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="optVirtualKb" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>⏱️ Tiempo en Modo Reto</strong>
+            <p>Segundos disponibles por palabra.</p>
+          </div>
+          <select id="optChallengeTime" class="select-input">
+            <option value="20">20 seg (Difícil)</option>
+            <option value="25" selected>25 seg (Normal)</option>
+            <option value="35">35 seg (Relajado)</option>
+          </select>
+        </div>
+
+        <div class="danger-zone">
+          <button id="resetSessionBtn" class="btn-outline full-width" type="button">🔁 Reiniciar ronda actual</button>
+          <button id="wipeAllDataBtn" class="btn-danger-outline full-width" type="button">🗑️ Borrar historial y datos locales</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
