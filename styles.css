@@ -37,14 +37,28 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-html, body {
+html {
   margin: 0;
   padding: 0;
   height: 100%;
+  min-height: 100vh;
+  min-height: 100lvh;
   width: 100%;
   overflow: hidden;
-  /* Solid navy on mobile prevents iOS status-bar translucent white blur/feathering */
-  background-color: var(--navy);
+  /* Top navy + bottom keyboard-gray eliminates any visible gap on iPhone standalone */
+  background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 22%, #e2e8f0 22%, #e2e8f0 100%);
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100lvh;
+  width: 100%;
+  overflow: hidden;
+  background: transparent;
   color: var(--slate-900);
   overscroll-behavior: none;
 }
@@ -62,12 +76,15 @@ html, body {
   z-index: 999;
 }
 
-/* Main App Frame - Fixed full-bleed on mobile (zero bottom gap on iPhone) */
+/* Main App Frame - Stretches edge-to-edge without height:100% cap on iOS */
 .app-shell {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -99,9 +116,9 @@ html, body {
 
 /* ---------------- Top Bar (Extends cleanly behind iPhone status bar) ---------------- */
 .top-bar {
-  background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 58%, var(--navy-dark) 100%);
+  background: var(--navy);
   color: #ffffff;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -201,6 +218,20 @@ html, body {
 .icon-btn:active {
   transform: scale(0.93);
   background: rgba(255, 255, 255, 0.22);
+}
+
+
+.icon-btn .spin-icon {
+  display: inline-block;
+}
+
+.icon-btn.spinning .spin-icon {
+  animation: spinUpdate 0.85s linear infinite;
+}
+
+@keyframes spinUpdate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .update-dot {
@@ -942,7 +973,7 @@ html, body {
 .keyboard-area {
   background: #e2e8f0;
   border-top: 1.5px solid #cbd5e1;
-  padding: 9px 6px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 6px max(14px, env(safe-area-inset-bottom, 14px));
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -965,7 +996,7 @@ html, body {
 
 .kb-key {
   flex: 1;
-  height: clamp(44px, 6.2vh, 54px);
+  height: clamp(46px, 6.6vh, 56px);
   border: none;
   border-radius: 8px;
   background: #ffffff;

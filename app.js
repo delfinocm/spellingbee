@@ -1,9 +1,9 @@
 /* =========================================================
    Spelling Bee Champion Pro - PWA Application Logic
-   Version: 2.1.0
+   Version: 2.3.0
    ========================================================= */
 
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.3.0';
 const STORAGE_KEYS = {
   PROFILE: 'sb_pro_profile_v2',
   SETTINGS: 'sb_pro_settings_v2',
@@ -342,36 +342,90 @@ if (synth && typeof synth.onvoiceschanged !== 'undefined') {
   synth.onvoiceschanged = loadEnglishVoice;
 }
 
-async function playOnlineWordFallback(word, slow = false) {
-  if (!settings.onlineAudio || !navigator.onLine || !word) return false;
+function getDirectTtsMp3Url(text) {
+  // Reliable direct US-English MP3 pronunciation endpoint (no CORS needed for <audio src>)
+  return `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=2`;
+}
+
+function prefetchWordAudio(word) {
+  if (!settings.onlineAudio || !navigator.onLine || !word) return;
   const cleanWord = word.trim().toLowerCase();
-  if (!/^[a-z\-]+$/.test(cleanWord)) return false;
+  if (!/^[a-z\-]+$/.test(cleanWord) || mp3UrlCache.has(cleanWord)) return;
+  mp3UrlCache.set(cleanWord, ''); // mark in-flight
+  fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord)}`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      const phonetics = Array.isArray(data) && data[0] && Array.isArray(data[0].phonetics) ? data[0].phonetics : [];
+      const usEntry = phonetics.find((p) => p.audio && p.audio.includes('-us')) || phonetics.find((p) => p.audio);
+      if (usEntry && usEntry.audio) {
+        mp3UrlCache.set(cleanWord, usEntry.audio);
+      }
+    })
+    .catch(() => {});
+}
+
+// Plays real MP3 via HTML5 <audio> SYNCHRONOUSLY inside tap handler.
+// Works on iPhone EVEN WHEN Silent Mode (🔕) is enabled!
+function playMp3Sync(text, slow = false, onFail = null) {
+  if (!settings.onlineAudio || !navigator.onLine || !text) {
+    if (onFail) onFail();
+    return false;
+  }
+
+  activatePlaybackAudioSession();
+  const cleanKey = text.trim().toLowerCase();
+  const cachedDictUrl = mp3UrlCache.get(cleanKey);
+  const primaryUrl = cachedDictUrl || getDirectTtsMp3Url(text.trim());
+  const secondaryUrl = cachedDictUrl ? getDirectTtsMp3Url(text.trim()) : null;
+
+  let triedSecondary = false;
+  htmlAudioPlayer.onerror = () => {
+    if (!triedSecondary && secondaryUrl) {
+      triedSecondary = true;
+      htmlAudioPlayer.src = secondaryUrl;
+      htmlAudioPlayer.playbackRate = slow ? 0.72 : 1.0;
+      const p2 = htmlAudioPlayer.play();
+      if (p2 && typeof p2.catch === 'function') p2.catch(() => { if (onFail) onFail(); });
+    } else if (onFail) {
+      onFail();
+    }
+  };
 
   try {
-    let audioUrl = mp3UrlCache.get(cleanWord);
-    if (audioUrl === undefined) {
-      const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord)}`);
-      if (resp.ok) {
-        const data = await resp.json();
-        const phonetics = Array.isArray(data) && data[0] && Array.isArray(data[0].phonetics) ? data[0].phonetics : [];
-        const usEntry = phonetics.find((p) => p.audio && p.audio.includes('-us')) || phonetics.find((p) => p.audio);
-        audioUrl = usEntry ? usEntry.audio : '';
-      } else {
-        audioUrl = '';
-      }
-      mp3UrlCache.set(cleanWord, audioUrl);
+    htmlAudioPlayer.pause();
+    htmlAudioPlayer.src = primaryUrl;
+    htmlAudioPlayer.playbackRate = slow ? 0.72 : 1.0;
+    htmlAudioPlayer.volume = 1.0;
+    const playPromise = htmlAudioPlayer.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        if (onFail) onFail();
+      });
     }
+    return true;
+  } catch (e) {
+    if (onFail) onFail();
+    return false;
+  }
+}
 
-    if (audioUrl) {
-      activatePlaybackAudioSession();
-      htmlAudioPlayer.pause();
-      htmlAudioPlayer.src = audioUrl;
-      htmlAudioPlayer.playbackRate = slow ? 0.72 : 1.0;
-      await htmlAudioPlayer.play();
-      return true;
-    }
+function speakWithWebSpeech(text, rate = 0.88) {
+  if (!synth || !text) return;
+  if (!englishVoice) loadEnglishVoice();
+
+  try {
+    if (synth.speaking || synth.pending) synth.cancel();
+    if (synth.paused) synth.resume();
   } catch (e) {}
-  return false;
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  if (englishVoice) u.voice = englishVoice;
+  u.rate = rate;
+  u.pitch = 1.0;
+  u.volume = 1.0;
+  activeUtterance = u;
+  synth.speak(u);
 }
 
 function speakText(text, rate = 0.88, options = {}) {
@@ -381,62 +435,20 @@ function speakText(text, rate = 0.88, options = {}) {
 
   try { htmlAudioPlayer.pause(); } catch (e) {}
 
-  if (!synth) {
-    if (options.fallbackWord) playOnlineWordFallback(options.fallbackWord, rate < 0.7);
+  // On iPhone (when online + HD audio enabled): use synchronous MP3 <audio> FIRST
+  // because iOS mutes window.speechSynthesis whenever Silent Mode (🔕) is ON!
+  if (isIOS && settings.onlineAudio && navigator.onLine && text.length <= 180) {
+    if (synth) {
+      try { synth.cancel(); } catch (e) {}
+    }
+    playMp3Sync(text, rate < 0.72, () => {
+      speakWithWebSpeech(text, rate);
+    });
     return;
   }
 
-  if (!englishVoice) loadEnglishVoice();
-
-  // MUST run 100% synchronously inside the tap handler for iOS Safari / Standalone PWA!
-  try {
-    if (synth.speaking || synth.pending) {
-      synth.cancel();
-    }
-    if (synth.paused) {
-      synth.resume();
-    }
-  } catch (e) {}
-
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
-  if (englishVoice) {
-    u.voice = englishVoice;
-  }
-  u.rate = rate;
-  u.pitch = 1.0;
-  u.volume = 1.0;
-
-  let started = false;
-  u.onstart = () => {
-    started = true;
-    clearTimeout(speechWatchdog);
-  };
-  u.onerror = () => {
-    clearTimeout(speechWatchdog);
-    if (options.fallbackWord && !started) {
-      playOnlineWordFallback(options.fallbackWord, rate < 0.7);
-    }
-  };
-  u.onend = () => {
-    clearTimeout(speechWatchdog);
-  };
-
-  // Retain strong reference so iOS WebKit garbage collector never drops the utterance
-  activeUtterance = u;
-  synth.speak(u);
-
-  // Watchdog: if iOS standalone PWA speechSynthesis stalls silently, trigger real MP3 audio fallback
-  if (options.fallbackWord) {
-    speechWatchdog = setTimeout(async () => {
-      if (!started) {
-        const played = await playOnlineWordFallback(options.fallbackWord, rate < 0.7);
-        if (!played && isIOS && options.fromUserTap) {
-          showToast('🔇 Si no se oye en iPhone, quita el Modo Silencio (🔕) y sube el volumen.', 3800);
-        }
-      }
-    }, 680);
-  }
+  // Android / Desktop / Offline iOS: use Web Speech API directly
+  speakWithWebSpeech(text, rate);
 }
 
 function speakCurrentWord(slow = false, fromUserTap = false) {
@@ -625,6 +637,10 @@ function nextWord(shouldSpeak = true) {
   }
 
   currentItem = roundQueue.pop();
+  prefetchWordAudio(currentItem.word);
+  if (roundQueue.length > 0) {
+    prefetchWordAudio(roundQueue[roundQueue.length - 1].word);
+  }
   updateStatsUI();
   updateProgressUI();
   renderTypedInput();
@@ -1381,7 +1397,9 @@ async function checkForUpdates(manual = false) {
     $('updateBannerText').textContent = '✨ ¡Nueva versión de la app lista para instalar!';
     $('updateBanner').classList.remove('hidden');
     if (manual) {
-      statusEl.textContent = '✨ ¡Nueva versión de la app encontrada! Toca "Actualizar" arriba.';
+      const msg = '✨ ¡Nueva versión lista! Toca el botón verde "Actualizar" arriba.';
+      statusEl.textContent = msg;
+      showToast(msg, 4000);
     }
   } else if (wordsUpdated) {
     const totalLists = officialPack.lists.length;
@@ -1498,15 +1516,24 @@ function bindEvents() {
     startNewRound('__hard_words__');
   };
 
-  // Parents / Progress / Updates modal
-  $('parentsBtn').onclick = () => { renderParentsModal(); openModal('parentsModal'); };
-  $('updateBtn').onclick = () => {
+  // Parents / Progress / Settings modal — ALWAYS opens on Progreso tab
+  $('parentsBtn').onclick = () => {
     renderParentsModal();
-    // Switch straight to updates tab
-    document.querySelectorAll('.modal-tab').forEach((t) => t.classList.toggle('active', t.dataset.ptab === 'updates'));
-    document.querySelectorAll('.ptab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'ptab-updates'));
+    document.querySelectorAll('.modal-tab').forEach((t) => t.classList.toggle('active', t.dataset.ptab === 'summary'));
+    document.querySelectorAll('.ptab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'ptab-summary'));
     openModal('parentsModal');
-    checkForUpdates(true);
+  };
+
+  // Direct 1-tap update check — spins icon & reports via toast/banner without opening modal
+  $('updateBtn').onclick = async () => {
+    const btn = $('updateBtn');
+    if (btn.classList.contains('spinning')) return;
+    btn.classList.add('spinning');
+    try {
+      await checkForUpdates(true);
+    } finally {
+      setTimeout(() => btn.classList.remove('spinning'), 450);
+    }
   };
   $('checkUpdateModalBtn').onclick = () => checkForUpdates(true);
   $('applyUpdateBtn').onclick = () => {
@@ -1684,10 +1711,8 @@ function bindEvents() {
   };
   $('testVoiceBtn').onclick = () => {
     ensureAudioContext();
-    speakText('Submarine. Forecast. Spelling Bee ready!', 0.88, {
-      fallbackWord: 'submarine',
-      fromUserTap: true
-    });
+    speakText('submarine', 0.88, { fallbackWord: 'submarine', fromUserTap: true });
+    showToast(isIOS && settings.onlineAudio ? '🔊 Reproduciendo Audio HD (iPhone)...' : '🔊 Probando voz del sistema...', 2200);
   };
   $('optSpanishHint').onchange = (e) => { settings.spanishHint = e.target.checked; saveSettings(); };
   $('optVirtualKb').onchange = (e) => {
@@ -1756,6 +1781,7 @@ function restoreOrStartSession() {
         ? `Repaso: ${list.name} (${roundTotal})`
         : `${list.name} (${list.words.length})`;
 
+      prefetchWordAudio(currentItem.word);
       updateStatsUI();
       updateProgressUI();
       renderTypedInput();

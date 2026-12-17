@@ -7,7 +7,7 @@
   <meta name="description" content="Entrenador profesional de Spelling Bee para iPhone, Android y PC con teclado sin autocorrector, modo reto y actualización de palabras.">
   <meta name="theme-color" content="#1e3a8a">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Spelling Bee">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -36,8 +36,8 @@
         <button id="parentsBtn" class="icon-btn" type="button" title="Progreso y Panel de Padres" aria-label="Progreso y Panel de Padres">
           📊
         </button>
-        <button id="updateBtn" class="icon-btn" type="button" title="Buscar actualización" aria-label="Buscar actualización">
-          🔄
+        <button id="updateBtn" class="icon-btn" type="button" title="Buscar actualización al instante" aria-label="Buscar actualización al instante">
+          <span class="spin-icon">🔄</span>
           <span id="updateDot" class="update-dot hidden"></span>
         </button>
       </div>
@@ -374,7 +374,7 @@
       <!-- Tab 2: Actualización e Instalación -->
       <div id="ptab-updates" class="modal-body-scroll ptab-panel hidden">
         <div class="version-box">
-          <div class="version-row"><span>Versión de la App:</span> <strong id="lblAppVersion">v2.1.0</strong></div>
+          <div class="version-row"><span>Versión de la App:</span> <strong id="lblAppVersion">v2.3.0</strong></div>
           <div class="version-row"><span>Paquete de Palabras:</span> <strong id="lblPackVersion">v1.0.0</strong></div>
           <div class="version-row"><span>Última actualización:</span> <strong id="lblPackDate">—</strong></div>
           <p id="lblPackNotes" class="version-notes"></p>
@@ -413,7 +413,7 @@
         <div class="setting-row">
           <div>
             <strong>🎙️ Respaldo de voz HD (iPhone)</strong>
-            <p>Si la voz del teléfono está silenciada, usa audio en línea para pronunciar la palabra.</p>
+            <p>En iPhone reproduce voz real en MP3 (funciona incluso con Modo Silencio 🔕 activado).</p>
           </div>
           <label class="switch">
             <input type="checkbox" id="optOnlineAudio" checked>
