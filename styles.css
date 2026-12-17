@@ -37,7 +37,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-html {
+html, body {
   margin: 0;
   padding: 0;
   height: 100%;
@@ -45,22 +45,23 @@ html {
   min-height: 100lvh;
   width: 100%;
   overflow: hidden;
-  /* Top navy + bottom keyboard-gray eliminates any visible gap on iPhone standalone */
-  background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 22%, #e2e8f0 22%, #e2e8f0 100%);
+  /* Solid navy background-color tells iOS to render white status-bar text with ZERO milky blur */
+  background-color: var(--navy);
+  color: var(--slate-900);
   overscroll-behavior: none;
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  min-height: 100vh;
-  min-height: 100lvh;
-  width: 100%;
-  overflow: hidden;
-  background: transparent;
-  color: var(--slate-900);
-  overscroll-behavior: none;
+/* Keeps bottom edge seamlessly matched to keyboard gray without changing html/body background-color */
+body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: -120px;
+  height: 220px;
+  background-color: #e2e8f0;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .hidden {
@@ -85,6 +86,7 @@ body {
   bottom: 0;
   width: 100%;
   min-height: 100%;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -95,6 +97,9 @@ body {
 @media (min-width: 600px) {
   html, body {
     background: radial-gradient(circle at top right, #fef3c7 0%, #fffdf7 45%, #eff6ff 100%);
+  }
+  body::after {
+    display: none;
   }
   body {
     display: flex;
@@ -974,6 +979,7 @@ body {
   background: #e2e8f0;
   border-top: 1.5px solid #cbd5e1;
   padding: 10px 6px max(14px, env(safe-area-inset-bottom, 14px));
+  box-shadow: 0 120px 0 0 #e2e8f0;
   display: flex;
   flex-direction: column;
   gap: 7px;

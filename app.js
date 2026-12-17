@@ -1,9 +1,9 @@
 /* =========================================================
    Spelling Bee Champion Pro - PWA Application Logic
-   Version: 2.3.0
+   Version: 2.4.0
    ========================================================= */
 
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 const STORAGE_KEYS = {
   PROFILE: 'sb_pro_profile_v2',
   SETTINGS: 'sb_pro_settings_v2',
