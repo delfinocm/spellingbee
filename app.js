@@ -1,9 +1,9 @@
 /* =========================================================
    Spelling Bee Champion Pro - PWA Application Logic
-   Version: 2.4.0
+   Version: 2.5.0
    ========================================================= */
 
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.5.0';
 const STORAGE_KEYS = {
   PROFILE: 'sb_pro_profile_v2',
   SETTINGS: 'sb_pro_settings_v2',
@@ -1426,13 +1426,17 @@ function registerServiceWorker() {
     return;
   }
 
-  navigator.serviceWorker.register('./sw.js').then((reg) => {
+  navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then((reg) => {
     swRegistration = reg;
 
     if (reg.waiting) {
       pendingSwWorker = reg.waiting;
       $('updateDot').classList.remove('hidden');
       $('updateBanner').classList.remove('hidden');
+    }
+
+    if (navigator.onLine && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: 'ENSURE_CACHE' });
     }
 
     reg.addEventListener('updatefound', () => {
